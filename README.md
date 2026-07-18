@@ -88,18 +88,20 @@ Compare the result with the `.sha256` file attached to the GitHub release.
 
 ![Main application window](docs/images/main-window.png)
 
+
 ### Review the preflight scan
 
 `<screenshot: Preflight result showing the number of MSG and EML files found before conversion>`
 
 ![Preflight scan](docs/images/preflight-scan.png)
-```
+
 
 ### Follow conversion progress
 
 `<screenshot: Conversion in progress or completed state showing progress, summary counts, and Open Output Folder button>`
 
 ![Conversion completed](docs/images/conversion-complete.png)
+
 
 ### Explore the generated output
 
