@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>email-to-ai</title>
+    <link rel="stylesheet" href="/src/styles.css" />
+    <script type="module" src="/src/main.ts" defer></script>
+  </head>
+
+  <body>
+    <div class="app-shell">
+
+      <!-- Header -->
+      <header class="app-header">
+        <h1 class="app-title">✉ email-to-ai</h1>
+        <p class="app-subtitle">
+          Turn exported Outlook email archives into clean, traceable,
+          AI-ready packages.
+        </p>
+        <p class="privacy-note">
+          🔒 Everything is processed locally.
+          No cloud upload, API key, or LLM call is required.
+        </p>
+      </header>
+
+      <main class="app-main">
+
+        <!-- Step 1: Email folder -->
+        <section class="step-section" aria-labelledby="step1-label">
+          <div class="step-header">
+            <span class="step-number" aria-hidden="true">1</span>
+            <h2 id="step1-label" class="step-title">Email folder</h2>
+          </div>
+          <div class="step-body">
+            <button id="btn-choose-input" class="btn btn-secondary" type="button">
+              Choose Email Folder
+            </button>
+            <p id="input-dir-display" class="path-display" aria-live="polite">
+              No folder selected
+            </p>
+          </div>
+          <p class="input-folder-note">
+            The folder picker shows folders only. Select the folder that contains your .msg or .eml files.
+          </p>
+
+          <!-- Preflight panel -->
+          <div id="preflight-panel" hidden>
+            <!-- Scanning indicator — only shown when state === "scanning" -->
+            <div id="preflight-scanning" class="scanning-note" hidden>
+              <span class="spinner" aria-hidden="true"></span>
+              Scanning folder…
+            </div>
+
+            <div id="preflight-results" hidden>
+              <p id="preflight-no-files" class="no-files-warning" hidden>
+                ⚠ No .msg or .eml files were found in this folder.
+                Convert is disabled.
+              </p>
+
+              <div class="stats-grid">
+                <div class="stat-card">
+                  <span class="stat-value" id="stat-supported">—</span>
+                  <span class="stat-label">Supported emails</span>
+                </div>
+                <div class="stat-card">
+                  <span class="stat-value" id="stat-msg">—</span>
+                  <span class="stat-label">.msg</span>
+                </div>
+                <div class="stat-card">
+                  <span class="stat-value" id="stat-eml">—</span>
+                  <span class="stat-label">.eml</span>
+                </div>
+                <div class="stat-card">
+                  <span class="stat-value" id="stat-unsupported">—</span>
+                  <span class="stat-label">Unsupported</span>
+                </div>
+                <div class="stat-card">
+                  <span class="stat-value" id="stat-size">—</span>
+                  <span class="stat-label">Total size</span>
+                </div>
+              </div>
+
+              <details id="ignored-section" hidden>
+                <summary class="ignored-summary">Ignored files</summary>
+                <ul id="ignored-list" class="ignored-list"></ul>
+              </details>
+            </div>
+          </div>
+        </section>
+
+        <!-- Step 2: Save location -->
+        <section class="step-section" aria-labelledby="step2-label">
+          <div class="step-header">
+            <span class="step-number" aria-hidden="true">2</span>
+            <h2 id="step2-label" class="step-title">Save location</h2>
+          </div>
+          <p class="step-description">
+            A new numbered output folder will be created here.
+            Existing files will not be changed.
+          </p>
+          <div class="step-body">
+            <button id="btn-choose-output" class="btn btn-secondary" type="button">
+              Choose Save Location
+            </button>
+            <p id="save-location-display" class="path-display" aria-live="polite">
+              No location selected
+            </p>
+          </div>
+          <p id="save-location-note" class="save-location-note" hidden>
+            Output will be created as a new subfolder here.
+          </p>
+        </section>
+
+        <!-- Convert action -->
+        <section class="convert-section">
+          <button
+            id="btn-convert"
+            class="btn btn-primary"
+            type="button"
+            disabled
+          >
+            Convert Archive
+          </button>
+          <!-- Converting indicator — only shown when state === "converting" -->
+          <div id="convert-status" class="progress-section" hidden>
+            <h3 class="progress-title">Converting archive</h3>
+            <div class="progress-wrapper">
+              <progress id="conversion-progress-bar" max="100" aria-valuemin="0" aria-valuemax="100"></progress>
+              <span id="progress-percent" class="progress-percent">0%</span>
+            </div>
+            <p id="progress-message" class="progress-message" aria-live="polite"></p>
+            <p id="progress-subtext" class="progress-subtext"></p>
+          </div>
+        </section>
+
+        <!-- Result panel -->
+        <section id="result-panel" class="result-section" aria-live="polite" hidden>
+
+          <!-- Success -->
+          <div id="result-success" hidden>
+            <h2 class="result-heading result-heading--success">
+              ✓ Conversion complete
+            </h2>
+            <div class="stats-grid stats-grid--compact">
+              <div class="stat-card" id="card-emails-parsed" title="Emails parsed out of discovered files">
+                <span class="stat-value" id="res-emails-parsed">—</span>
+                <span class="stat-label">Emails parsed</span>
+              </div>
+              <div class="stat-card">
+                <span class="stat-value" id="res-attachments">—</span>
+                <span class="stat-label">Attachments</span>
+              </div>
+              <div class="stat-card">
+                <span class="stat-value" id="res-ai-chunks">—</span>
+                <span class="stat-label">AI chunks</span>
+              </div>
+              <div class="stat-card">
+                <span class="stat-value" id="res-boilerplate">—</span>
+                <span class="stat-label">Boilerplate assets</span>
+              </div>
+              <div class="stat-card" id="card-warnings-errors" title="Parser warnings / errors encountered">
+                <span class="stat-value" id="res-warnings-errors">—</span>
+                <span class="stat-label">Warnings / Errors</span>
+              </div>
+            </div>
+            <!-- output_dir: the ACTUAL created run directory, not the parent -->
+            <p id="res-output-dir" class="result-path result-path--output" hidden></p>
+            <p id="res-zip-path" class="result-path" hidden></p>
+            <p id="res-error-report" class="result-path result-path--warn" hidden></p>
+            <div class="result-actions">
+              <button id="btn-open-output" class="btn btn-primary" type="button" disabled>
+                Open Output Folder
+              </button>
+              <button id="btn-convert-another" class="btn btn-secondary" type="button">
+                Convert Another Folder
+              </button>
+            </div>
+            <p id="res-opener-error" class="result-path result-path--warn" hidden></p>
+
+            <section class="onboarding-panel" aria-labelledby="onboarding-heading">
+              <h2 id="onboarding-heading" class="onboarding-title">Your archive is ready — what next?</h2>
+              <p class="onboarding-intro">
+                Open <code>AI_UPLOAD_GUIDE.md</code> for the full walkthrough, or follow these quick steps.
+                You can also upload <code>AI_UPLOAD_GUIDE.md</code> to your AI assistant and ask it to guide you through the setup.
+              </p>
+
+              <ol class="onboarding-steps">
+                <li class="onboarding-step-card">
+                  <h3 class="onboarding-step-title">1. Create a project or workspace</h3>
+                  <p class="onboarding-step-body">
+                    Create a project or workspace in ChatGPT, Claude, Gemini, or another AI tool, if that feature is available. This keeps your archive files and future questions together.
+                  </p>
+                </li>
+
+                <li class="onboarding-step-card">
+                  <h3 class="onboarding-step-title">2. Upload these core files first</h3>
+                  <p class="onboarding-step-body">
+                    Upload the initial context files to build the foundation:
+                  </p>
+                  <ul class="core-files-list">
+                    <li>
+                      <code>archive_index.md</code> — Archive structure, date range, and email list.
+                    </li>
+                    <li>
+                      <code>manifest.csv</code> — Dates, subjects, senders, recipients, and email IDs.
+                    </li>
+                    <li>
+                      <code>attachment_manifest.csv</code> — Links between emails and their attachments.
+                    </li>
+                    <li>
+                      <code>sender_profiles.md</code> — Recurring senders, organisations, and repeated signature context.
+                    </li>
+                  </ul>
+                </li>
+
+                <li class="onboarding-step-card">
+                  <h3 class="onboarding-step-title">3. Add the email chunks</h3>
+                  <p class="onboarding-step-body">
+                    Upload every Markdown file inside <code>ai_chunks/</code>. These files contain the cleaned email text that the AI should analyse.
+                  </p>
+                  <p class="onboarding-step-body">
+                    For a large archive, the folder may contain many chunk files. If your AI limits how many files can be uploaded at once, upload the chunks in batches. Tell the assistant:
+                  </p>
+                  <pre class="copyable-message">“I have more email chunk files to upload. Please wait until I say the upload is complete.”</pre>
+                  <p class="onboarding-step-body">
+                    Then continue uploading the remaining chunks before asking for a full archive analysis. Focus on <strong><code>ai_chunks/*.md</code></strong> as the primary email-content source.
+                  </p>
+                </li>
+
+                <li class="onboarding-step-card">
+                  <h3 class="onboarding-step-title">4. Analyse and ask questions</h3>
+                  <p class="onboarding-step-body">
+                    Once the core files and email chunks are uploaded, ask about timelines, people, organisations, decisions, requests, deadlines, action items, and unresolved follow-ups.
+                  </p>
+                  <p class="onboarding-step-note">
+                    <em>Note: Ask the AI to cite the email ID, date, sender, and subject when making important claims.</em>
+                  </p>
+                </li>
+              </ol>
+
+              <div class="info-box info-box--attachments">
+                <h4 class="info-box-title">Need the contents of a PDF, Word file, or spreadsheet?</h4>
+                <p class="info-box-body">
+                  Only upload files from <code>attachments/</code> when the AI needs to inspect the contents of a specific attachment.
+                  Use <code>attachment_manifest.csv</code> to identify the relevant filename and the email that referenced it, then locate that file inside <code>attachments/</code>.
+                </p>
+              </div>
+
+              <div class="onboarding-disclosures">
+                <details id="onboarding-not-needed" class="disclosure">
+                  <summary class="disclosure-summary">Files you usually do not need to upload</summary>
+                  <div class="disclosure-content">
+                    <ul class="disclosure-list">
+                      <li><code>raw_emails/</code> — Uncleaned email text retained for verification or debugging.</li>
+                      <li><code>inline_assets/</code> — Embedded images and inline email assets.</li>
+                      <li><code>boilerplate_assets/</code> — Repeated logos, branding, and decorative assets.</li>
+                      <li><code>emails/</code> — Individual cleaned Markdown emails already represented in <code>ai_chunks/</code>.</li>
+                      <li><code>all_emails.md</code> — The full unchunked archive. Use <code>ai_chunks/</code> instead to avoid very large uploads.</li>
+                      <li><code>error_report.md</code> — A conversion-status and troubleshooting report, not a normal AI context file. Check it if the result shows warnings or errors.</li>
+                      <li><code>email-to-ai-output.zip</code> — A complete package for storage, backup, or sharing. Usually upload the recommended individual files instead of the whole ZIP.</li>
+                    </ul>
+                  </div>
+                </details>
+
+                <details id="onboarding-starter-prompt" class="disclosure">
+                  <summary class="disclosure-summary">Starter prompt for your AI assistant</summary>
+                  <div class="disclosure-content">
+                    <p class="disclosure-description">Copy and paste this prompt into your AI chat session to begin:</p>
+                    <pre class="prompt-text">I uploaded an email archive prepared by email-to-ai.
+
+Please use:
+- archive_index.md to understand the archive structure
+- ai_chunks/*.md as the main email content
+- manifest.csv for email metadata
+- attachment_manifest.csv for attachment relationships
+- sender_profiles.md for recurring sender and signature context
+
+Please:
+1. Summarise what this archive is mainly about.
+2. Identify the key people and organisations.
+3. Create a chronological timeline.
+4. Identify important requests, decisions, dates, and action items.
+5. Identify unresolved follow-up items.
+6. Tell me which attachments may need separate review.
+
+When making important claims, refer to the email ID, date, sender, and subject where possible.</pre>
+                  </div>
+                </details>
+              </div>
+            </section>
+          </div>
+
+          <!-- Error -->
+          <div id="result-error" hidden>
+            <h2 class="result-heading result-heading--error">
+              ✗ Something went wrong
+            </h2>
+            <p id="error-message" class="error-body"></p>
+            <p class="error-hint">
+              Check that the email folder is readable and the Python environment
+              is active. See the terminal for additional diagnostics.
+            </p>
+          </div>
+
+        </section>
+
+      </main>
+
+      <!-- Footer -->
+      <footer class="app-footer">
+        <div class="footer-actions">
+          <button id="btn-about" class="footer-link-btn" type="button">About & Privacy</button>
+          <span class="footer-dot" aria-hidden="true">•</span>
+          <button id="btn-github" class="footer-link-btn" type="button">View on GitHub ↗</button>
+          <span class="footer-dot" aria-hidden="true">•</span>
+          <button id="btn-support" class="footer-link-btn" type="button">Support the developer</button>
+        </div>
+
+        <div id="support-panel" class="support-panel" hidden>
+          <p class="support-text">
+            email-to-ai is free to use. Support ongoing development.
+            <span class="support-note">(Opens PayPal in your system browser)</span>
+          </p>
+          <button id="btn-support-link" class="btn btn-secondary btn-sm" type="button">
+            Support the developer ↗
+          </button>
+        </div>
+        <p id="footer-error" class="footer-error" hidden></p>
+      </footer>
+
+    </div>
+
+    <!-- About & Privacy Modal Overlay -->
+    <div id="about-modal" class="modal-overlay" hidden>
+      <div class="modal-container" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+        <header class="modal-header">
+          <h2 id="modal-title" class="modal-header-title">About & Privacy</h2>
+          <button id="btn-close-modal" class="btn-close" aria-label="Close modal" type="button">&times;</button>
+        </header>
+        <div class="modal-content-body">
+          <p class="modal-product-statement">Local, rule-based processing — no AI model is used by the app itself.</p>
+
+          <section class="modal-section">
+            <h3>About email-to-ai</h3>
+            <p>email-to-ai converts .msg and .eml email archives into structured Markdown, CSV indexes, extracted attachments, and a ZIP package that is easier to review or provide to an AI assistant.</p>
+          </section>
+
+          <section class="modal-section">
+            <h3>Local and private processing</h3>
+            <p>Conversion runs locally on your computer. email-to-ai does not upload email contents, attachments, or generated files to the developer or to an AI service. The application does not use an LLM to process your emails.</p>
+          </section>
+
+          <section class="modal-section">
+            <h3>Using AI services</h3>
+            <p>You decide whether to provide the generated files to GPT, Gemini, Claude, another cloud service, or a local language model. Any third-party service is governed by its own privacy policy, data-retention settings, and terms.</p>
+          </section>
+
+          <section class="modal-section">
+            <h3>Responsible use</h3>
+            <p>Only process, disclose, or upload emails that you are authorised to use. Automated parsing and cleaning may omit, duplicate, or misclassify content. Review important emails and attachments before relying on the generated output.</p>
+          </section>
+
+          <section class="modal-section">
+            <h3>Disclaimer</h3>
+            <p>This software is provided as-is, without warranties. It is not legal, privacy, compliance, or records-management advice. To the extent permitted by law, the developer is not responsible for loss or harm arising from use of the software or from files submitted to third-party AI services.</p>
+          </section>
+
+          <section class="modal-section">
+            <h3>Licence</h3>
+            <p>email-to-ai is source-available under the PolyForm Noncommercial License 1.0.0. Commercial use requires a separate commercial licence.</p>
+            <button id="btn-licence-terms" class="footer-link-btn" style="padding: 4px 0; font-size: 13px; text-align: left; display: inline-block; width: max-content; color: var(--accent);" type="button">
+              View licence terms ↗
+            </button>
+          </section>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>
