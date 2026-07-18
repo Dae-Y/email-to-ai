@@ -86,31 +86,12 @@ Compare the result with the `.sha256` file attached to the GitHub release.
 
 `<screenshot: Main application window showing the selected email folder, save location, and Convert Archive button>`
 
-Recommended filename:
-
-```text
-docs/images/main-window.png
-```
-
-Replace the placeholder above with:
-
-```md
 ![Main application window](docs/images/main-window.png)
-```
 
 ### Review the preflight scan
 
 `<screenshot: Preflight result showing the number of MSG and EML files found before conversion>`
 
-Recommended filename:
-
-```text
-docs/images/preflight-scan.png
-```
-
-Replace the placeholder above with:
-
-```md
 ![Preflight scan](docs/images/preflight-scan.png)
 ```
 
@@ -118,33 +99,13 @@ Replace the placeholder above with:
 
 `<screenshot: Conversion in progress or completed state showing progress, summary counts, and Open Output Folder button>`
 
-Recommended filename:
-
-```text
-docs/images/conversion-complete.png
-```
-
-Replace the placeholder above with:
-
-```md
 ![Conversion completed](docs/images/conversion-complete.png)
-```
 
 ### Explore the generated output
 
 `<screenshot: Windows File Explorer showing AI_UPLOAD_GUIDE.md, archive_index.md, ai_chunks, attachments, manifests, and the generated zip file>`
 
-Recommended filename:
-
-```text
-docs/images/generated-output.png
-```
-
-Replace the placeholder above with:
-
-```md
 ![Generated output files](docs/images/generated-output.png)
-```
 
 ## Quick Start
 
