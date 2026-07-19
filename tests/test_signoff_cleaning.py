@@ -53,12 +53,12 @@ def test_festival_style_newsletter_preserves_content_before_signoff():
     assert "Who should submit" in cleaned.clean_text
     assert "How to submit" in cleaned.clean_text
     assert "Thank you for considering a contribution" in cleaned.clean_text
-
+    
     # The corporate footer after Kind regards is removed
     assert "Professor Morgan Reed" not in cleaned.clean_text
     assert "Provost" not in cleaned.clean_text
     assert "ABN / CRICOS / TEQSA" not in cleaned.clean_text
-
+    
     assert "Professor Morgan Reed" in cleaned.removed_signature
     assert "Provost" in cleaned.removed_signature
 
@@ -83,7 +83,7 @@ def test_standard_personal_signature_removal():
     assert "That sounds good." in cleaned.clean_text
     assert "Taylor Parker" not in cleaned.clean_text
     assert "Peer Learning Coordinator" not in cleaned.clean_text
-
+    
     assert "Taylor Parker" in cleaned.removed_signature
     assert "Coordinator" in cleaned.removed_signature
 
@@ -112,11 +112,11 @@ def test_protected_meeting_block_after_signoff_is_preserved():
     assert "Microsoft Teams meeting" in cleaned.clean_text
     assert "Meeting ID: 123 456" in cleaned.clean_text
     assert "Passcode: abc123" in cleaned.clean_text
-
+    
     # Signature is removed
     assert "Jordan Lee" not in cleaned.clean_text
     assert "Executive Officer" not in cleaned.clean_text
-
+    
     # removed_signature contains signature details, but not meeting block
     assert "Jordan Lee" in cleaned.removed_signature
     assert "Executive Officer" in cleaned.removed_signature
@@ -210,7 +210,7 @@ def test_sentence_with_thank_you_for_your_help_remains():
 
 def test_weak_words_regression_tests():
     # Test cases where weak words appear inside body text sentences
-
+    
     # 1. "Best option is to wait..."
     body1 = (
         "Hi Paul,\n"
@@ -270,8 +270,9 @@ def test_replied_content_with_signature_removes_only_latest_signature():
     assert "I've updated the contract details." in cleaned.clean_text
     assert "Jane Smith" not in cleaned.clean_text.split("-----Original Message-----")[0]
     assert "Project Manager" not in cleaned.clean_text.split("-----Original Message-----")[0]
-
+    
     # Original message and its signature remain intact inside the clean body (under forwarded headers, or as part of history)
     assert "-----Original Message-----" in cleaned.clean_text
     assert "Can you send the contract?" in cleaned.clean_text
     assert "Regards,\nDae" in cleaned.clean_text
+

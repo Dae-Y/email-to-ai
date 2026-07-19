@@ -349,3 +349,4 @@ def test_documents_remain_attachments_brand(tmp_path: Path):
     assert not (output_dir / "boilerplate_assets").exists()
     pdf_files = list((output_dir / "attachments").glob("*invoice.pdf"))
     assert len(pdf_files) == 1
+

@@ -146,7 +146,7 @@ def test_cleaning_notes_deduplication(tmp_path: Path):
     assert warnings_section_start != -1
 
     notes_text = all_emails_md[notes_section_start:warnings_section_start]
-
+    
     # We want exactly one of each note, no duplicates!
     cid_note_count = notes_text.count("Removed 1 inline cid/image reference line(s).")
     sig_note_count = notes_text.count("Removed probable signature/footer block after sign-off marker.")

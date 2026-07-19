@@ -151,7 +151,7 @@ function Invoke-EngineProcess {
 
     $StartInfo = New-Object System.Diagnostics.ProcessStartInfo
     $StartInfo.FileName = $ExePath
-
+    
     # Safely escape arguments for command shell execution
     $EscapedArgs = @()
     foreach ($arg in $Arguments) {
@@ -177,7 +177,7 @@ function Invoke-EngineProcess {
     $Process.StartInfo = $StartInfo
 
     Write-Host "`nRunning: $($ExePath) $($StartInfo.Arguments)"
-
+    
     $StdoutBuffer = New-Object System.IO.MemoryStream
     $StderrBuffer = New-Object System.IO.MemoryStream
 
@@ -452,7 +452,7 @@ for ($i = 0; $i -lt $ParsedLines.Count; $i++) {
     $pl = $ParsedLines[$i]
     Assert-True ($pl.protocol_version -eq 1) "JSON Lines envelope protocol_version is not 1."
     Assert-True ($pl.ok -eq $true) "JSON Lines envelope ok is not true."
-
+    
     if ($pl.event -eq "conversion_progress") {
         $ProgressCount++
         Assert-True ($ResultCount -eq 0) "Progress event appeared after a conversion_result event."
@@ -595,33 +595,33 @@ Write-Host "=================================================="
 if (-not $KeepArtifacts) {
     $TempRootPath = [System.IO.Path]::GetFullPath($TempRoot.TrimEnd('\'))
     $FullPath = [System.IO.Path]::GetFullPath($WorkspacePath.TrimEnd('\'))
-
+    
     # 1. Verify it is underneath TempPath
     if (-not $FullPath.StartsWith($TempRootPath)) {
         Write-Error "Safety violation: Path '$FullPath' is not under temp root '$TempRootPath'."
         Exit 1
     }
-
+    
     # 2. Verify it is not the temp root itself
     if ($FullPath -eq $TempRootPath) {
         Write-Error "Safety violation: Cannot delete the temp root itself."
         Exit 1
     }
-
+    
     # 3. Verify its name begins with the strict prefix
     $LeafName = Split-Path $FullPath -Leaf
     if (-not $LeafName.StartsWith("email-to-ai-engine-verification-")) {
         Write-Error "Safety violation: Workspace name '$LeafName' does not start with expected prefix."
         Exit 1
     }
-
+    
     # 4. Verify it is not a parent of the repository
     $RepoRootPath = [System.IO.Path]::GetFullPath($RepoRoot)
     if ($RepoRootPath.StartsWith($FullPath)) {
         Write-Error "Safety violation: Workspace path '$FullPath' is a parent of the repository '$RepoRootPath'."
         Exit 1
     }
-
+    
     # 5. Verify it is not the user profile or other sensitive folder
     $UserProfile = [System.IO.Path]::GetFullPath($env:USERPROFILE)
     if ($FullPath.StartsWith($UserProfile) -and -not $FullPath.StartsWith($TempRootPath)) {

@@ -3,7 +3,7 @@
 email-to-ai is designed with a strong focus on data privacy and local processing. This document explains how your data is handled.
 
 ## 1. Local Processing
-All email processing, parsing, extraction, and file bundling are performed **entirely locally** on your computer.
+All email processing, parsing, extraction, and file bundling are performed **entirely locally** on your computer. 
 
 *   email-to-ai does **not** upload your email contents, attachments, metadata, or output packages to any cloud service, to the developer, or to any other third-party servers.
 *   The application does not use a large language model (LLM) or any internet-connected artificial intelligence APIs to process your emails. All email parsing and cleaning are rule-based.
@@ -21,7 +21,7 @@ All generated files (including Markdown chunks, CSV indexes, extracted attachmen
 If you choose to upload the generated context files or email chunks to third-party AI services (such as OpenAI's ChatGPT, Anthropic's Claude, Google's Gemini, or any other cloud or local model providers), those transmissions are initiated entirely by you outside of email-to-ai. Your data is then governed by the respective privacy policies, data-retention options, and terms of service of those third-party providers.
 
 ## 6. External Links
-The application contains links to the public GitHub repository, the PayPal support page, and the PolyForm licence terms page.
+The application contains links to the public GitHub repository, the PayPal support page, and the GNU GPL v3.0 licence terms page.
 *   These external links open only after an explicit click by the user. The application will never launch or connect to these external URLs automatically.
 *   No email paths, filenames, content, or metadata are transmitted or appended to these URLs when opened.
 

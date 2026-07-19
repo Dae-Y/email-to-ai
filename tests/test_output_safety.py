@@ -495,7 +495,7 @@ class TestRunConversionToNewDirectory:
         (input_dir / "test.msg").write_bytes(b"fake msg")
         parent = tmp_path / "save_here"
         parent.mkdir()
-
+        
         user_input_dir = parent / "input"
         user_input_dir.mkdir()
         sentinel = user_input_dir / "sentinel.txt"

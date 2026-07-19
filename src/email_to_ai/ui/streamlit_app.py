@@ -52,29 +52,29 @@ def render_sidebar_panels():
         **Supported now:**
         * **`.msg`** — Microsoft Outlook message files
         * **`.eml`** — standard email message files
-
+        
         **Possible later:**
         * **`.mbox`** — mailbox archive format
         * PST import helper / guide
-
+        
         **Not recommended directly:**
         * **`.ost`** — Outlook offline cache files
         """
     )
-
+    
     st.markdown("---")
-
+    
     with st.expander("📦 Have a `.pst` Outlook archive?", expanded=True):
         st.markdown(
             """
             email-to-ai currently supports `.msg` and `.eml` files directly.
-
+            
             **Recommended workflow:**
             1. Open the `.pst` file in Outlook.
             2. Select the emails you want to analyse.
             3. Save or drag them into a normal folder as `.msg` or `.eml` files.
             4. Upload that folder here using Beginner mode.
-
+            
             ⚠️ **Security tip:** Avoid uploading sensitive `.pst` files to unknown online converters. Email archives may contain private, legal, financial, or business information.
             """
         )
@@ -82,17 +82,17 @@ def render_sidebar_panels():
 def render_upload_guide_and_prompt(is_beginner: bool):
     if "summary" not in st.session_state:
         return
-
+        
     summary = st.session_state["summary"]
     st.subheader("📊 Conversion Summary")
-
+    
     col1, col2, col3, col4, col5 = st.columns(5)
     col1.metric("Emails Parsed", summary["emails_parsed"])
     col2.metric("Attachments", summary["attachments"])
     col3.metric("AI Chunks", summary.get("ai_chunks_count", 0))
     col4.metric("Boilerplate Separated", summary.get("boilerplate_count", 0))
     col5.metric("Errors", summary["errors"])
-
+    
     if summary["errors"] == 0:
         st.success("✅ All supported email files were parsed successfully.")
     else:
@@ -100,14 +100,14 @@ def render_upload_guide_and_prompt(is_beginner: bool):
             st.warning("⚠️ Some emails could not be parsed. See `error_report.md` in the downloaded ZIP.")
         else:
             st.warning("⚠️ Some emails could not be parsed. See `error_report.md` in the output folder.")
-
+        
     if not is_beginner:
         out_dir_path = Path(summary["output_dir"]).resolve()
         st.markdown(f"**Output Directory:** `{out_dir_path}`")
         st.markdown(f"**ZIP Archive Path:** `{Path(summary['zip_path']).resolve()}`")
-
+        
     st.divider()
-
+    
     st.subheader("📋 Next Step Guidance")
     if is_beginner:
         st.markdown(
@@ -123,12 +123,12 @@ def render_upload_guide_and_prompt(is_beginner: bool):
             "Upload files from `attachments/` only when the AI asks for a specific attachment or your question "
             "requires document contents."
         )
-
+        
     st.divider()
-
+    
     st.subheader("💬 Recommended AI Prompt")
     st.markdown("Copy and paste this prompt after uploading the files above:")
-
+    
     prompt_text = """I uploaded an email archive prepared by email-to-ai.
 
 Please use:
@@ -166,18 +166,18 @@ with tab_beginner:
             "Choose a folder of exported `.msg` or `.eml` files. "
             "email-to-ai will process them in a temporary local workspace and generate a ZIP package for download."
         )
-
+        
         uploaded_files = st.file_uploader(
             "Choose a folder containing .msg and .eml files",
             accept_multiple_files="directory"
         )
-
+        
         st.markdown("💡 **Tip:** Select the folder itself. You do not need to open the folder and select files one by one.")
         st.markdown("💡 **Have a .pst file?** Open it in Outlook first and save or drag the emails into a folder as `.msg` or `.eml` files.")
-
+        
         if uploaded_files:
             preflight = build_preflight_scan(uploaded_files)
-
+            
             st.markdown("### 📊 Preflight Scan")
             st.markdown(
                 f"""
@@ -189,12 +189,12 @@ with tab_beginner:
                 * **Largest email file:** {format_bytes(preflight['largest_supported_size'])}
                 """
             )
-
+            
             if preflight['supported_count'] == 0:
                 st.warning("⚠️ **No `.msg` or `.eml` files were found.** Please choose a folder containing exported Outlook messages.")
             else:
                 st.success("✅ **Ready to convert**")
-
+                
             if preflight['unsupported_count'] > 0:
                 st.info(f"💡 Ignored {preflight['unsupported_count']} unsupported files. This is normal if the folder contains notes, images, PDFs, or system files.")
                 with st.expander("Show ignored files"):
@@ -202,9 +202,9 @@ with tab_beginner:
                         st.write(f"- `{name}`")
                     if len(preflight['ignored_files']) > 100:
                         st.write(f"... and {len(preflight['ignored_files']) - 100} more files.")
-
+            
             convert_disabled = (preflight['supported_count'] == 0)
-
+            
             if st.button("Convert Archive", type="primary", key="convert_btn_beginner", disabled=convert_disabled):
                 supported_files = [f for f in uploaded_files if f.name.lower().endswith(('.msg', '.eml'))]
                 with st.spinner("Converting archive locally..."):
@@ -212,34 +212,34 @@ with tab_beginner:
                         with tempfile.TemporaryDirectory() as temp_in_dir, tempfile.TemporaryDirectory() as temp_out_dir:
                             temp_in_path = Path(temp_in_dir)
                             temp_out_path = Path(temp_out_dir)
-
+                            
                             filter_and_save_files(supported_files, temp_in_path)
-
+                            
                             summary = process_directory(
                                 input_dir=temp_in_path,
                                 output_dir=temp_out_path,
                                 clear_output=True
                             )
-
+                            
                             outputs = read_conversion_outputs(temp_out_path, Path(summary["zip_path"]))
                             extra_counts = read_output_summary(temp_out_path)
                             summary.update(extra_counts)
-
+                            
                             # Cache in session state
                             st.session_state["summary"] = summary
                             st.session_state["zip_bytes"] = outputs["zip_bytes"]
                             st.session_state["guide_text"] = outputs["guide_text"]
                             st.session_state["show_results_beginner"] = True
                             st.session_state["show_results_advanced"] = False
-
+                            
                             st.success("🎉 Archive converted successfully!")
                     except Exception as e:
                         st.error(f"❌ An error occurred during conversion: {e}")
-
+                            
         # Display download buttons & results for beginner mode
         if st.session_state.get("show_results_beginner", False):
             st.subheader("📦 Download Converted Archive")
-
+            
             # Download ZIP button
             if st.session_state.get("zip_bytes"):
                 st.download_button(
@@ -249,7 +249,7 @@ with tab_beginner:
                     mime="application/zip",
                     type="primary"
                 )
-
+                
             # Download guide button
             if st.session_state.get("guide_text"):
                 st.download_button(
@@ -258,9 +258,9 @@ with tab_beginner:
                     file_name="AI_UPLOAD_GUIDE.md",
                     mime="text/markdown"
                 )
-
+                
             render_upload_guide_and_prompt(is_beginner=True)
-
+            
     with right_col:
         render_sidebar_panels()
 
@@ -269,7 +269,7 @@ with tab_advanced:
     with left_col:
         st.markdown("### ⚙️ Advanced Mode")
         st.markdown("**Use this if you are comfortable typing local folder paths directly.**")
-
+        
         st.markdown(
             """
             **For Windows examples:**
@@ -277,7 +277,7 @@ with tab_advanced:
             * `C:\\Users\\YourName\\Documents\\email-output`
             """
         )
-
+        
         input_dir_str = st.text_input(
             "Input Directory Path",
             value="input",
@@ -298,7 +298,7 @@ with tab_advanced:
             help="If checked, the output folder's existing contents (except .gitkeep) will be deleted.",
             key="clear_output_advanced"
         )
-
+        
         if st.button("Convert Archive", type="primary", key="convert_btn_advanced"):
             if not input_dir_str.strip():
                 st.error("⚠️ Input path is missing. Please specify a directory.")
@@ -328,21 +328,21 @@ with tab_advanced:
                                 output_dir=output_path,
                                 clear_output=clear_output
                             )
-
+                            
                             extra_counts = read_output_summary(output_path)
                             summary.update(extra_counts)
-
+                            
                             st.session_state["summary"] = summary
                             st.session_state["show_results_advanced"] = True
                             st.session_state["show_results_beginner"] = False
-
+                            
                             st.success("🎉 Archive converted successfully!")
                         except Exception as e:
                             st.error(f"❌ An error occurred during conversion: {e}")
-
+                            
         # Display results for advanced mode
         if st.session_state.get("show_results_advanced", False):
             render_upload_guide_and_prompt(is_beginner=False)
-
+            
     with right_col:
         render_sidebar_panels()

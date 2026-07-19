@@ -103,7 +103,7 @@ def test_feature_a_document_override(tmp_path: Path):
         rows = sorted(list(reader), key=lambda r: r["original_filename"])
 
     assert len(rows) == 2
-
+    
     # Check PDF row
     pdf_row = rows[1]
     assert pdf_row["original_filename"] == "report.pdf"

@@ -503,7 +503,7 @@ async function openOutputFolder(): Promise<void> {
 
 const PAYPAL_SUPPORT_URL = "https://paypal.me/daey1";
 const PUBLIC_REPOSITORY_URL = "https://github.com/Dae-Y/email-to-ai";
-const LICENCE_TERMS_URL = "https://polyformproject.org/licenses/noncommercial/1.0.0";
+const LICENCE_TERMS_URL = "https://www.gnu.org/licenses/gpl-3.0.html";
 
 function openAboutModal(): void {
   aboutModal.hidden = false;

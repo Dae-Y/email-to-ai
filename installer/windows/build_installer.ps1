@@ -121,17 +121,17 @@ foreach ($icon in $TauriConf.bundle.icon) {
 }
 
 # Version compatibility validation
-if ($TauriConf.version -ne "0.1.0" -or $TauriConf.productName -ne "email-to-ai" -or $TauriConf.identifier -ne "com.daey.emailtoai") {
-    Write-Error "tauri.conf.json metadata mismatch. Must be product 'email-to-ai', version '0.1.0', identifier 'com.daey.emailtoai'."
+if ($TauriConf.version -ne "0.1.1" -or $TauriConf.productName -ne "email-to-ai" -or $TauriConf.identifier -ne "com.daey.emailtoai") {
+    Write-Error "tauri.conf.json metadata mismatch. Must be product 'email-to-ai', version '0.1.1', identifier 'com.daey.emailtoai'."
     Exit 1
 }
 
 $CargoTomlPath = Join-Path $RepoRoot "desktop\src-tauri\Cargo.toml"
 if (Test-Path $CargoTomlPath) {
     $CargoContent = Get-Content $CargoTomlPath
-    $CargoVersionLine = $CargoContent | Where-Object { $_ -match "^version\s*=\s*`"0\.1\.0`"" }
+    $CargoVersionLine = $CargoContent | Where-Object { $_ -match "^version\s*=\s*`"0\.1\.1`"" }
     if (-not $CargoVersionLine) {
-        Write-Error "Cargo.toml version is not '0.1.0'"
+        Write-Error "Cargo.toml version is not '0.1.1'"
         Exit 1
     }
 }
@@ -139,8 +139,8 @@ if (Test-Path $CargoTomlPath) {
 $PackageJsonPath = Join-Path $RepoRoot "desktop\package.json"
 if (Test-Path $PackageJsonPath) {
     $Pkg = Get-Content $PackageJsonPath -Raw | ConvertFrom-Json
-    if ($Pkg.version -ne "0.1.0") {
-        Write-Error "package.json version is not '0.1.0', got '$($Pkg.version)'"
+    if ($Pkg.version -ne "0.1.1") {
+        Write-Error "package.json version is not '0.1.1', got '$($Pkg.version)'"
         Exit 1
     }
 }
@@ -415,7 +415,7 @@ try {
         if (-not (Test-Path $VenvPython)) {
             throw "Virtual environment Python not found at $VenvPython. Default build requires venv Python."
         }
-
+        
         Write-Host "[STAGE] Running Python compileall..."
         & $VenvPython -m compileall -q (Join-Path $RepoRoot "src") (Join-Path $RepoRoot "tests")
         if ($LASTEXITCODE -ne 0) { throw "Python compileall check failed." }
@@ -449,6 +449,18 @@ try {
         Write-Host "WARNING: Pre-release verification tests skipped (-SkipTests specified). This is a reduced-confidence build." -ForegroundColor Yellow
     }
 
+    # 5a. Generate third-party notices
+    Write-Host "[STAGE] Generating combined third-party license notices..."
+    Push-Location $ScriptDir
+    try {
+        & .\generate_third_party_notices.ps1
+        if ($LASTEXITCODE -ne 0) {
+            throw "generate_third_party_notices.ps1 failed with exit code $LASTEXITCODE"
+        }
+    } finally {
+        Pop-Location
+    }
+
     # 6. Capture pre-build snapshot of setup files
     Write-Host "[STAGE] Capturing pre-build NSIS installer snapshot..."
     $PreBuildSnapshot = Get-NsisSnapshot
@@ -474,7 +486,7 @@ try {
             $fullName = $file.FullName
             $currentHash = (Get-FileHash -Path $fullName -Algorithm SHA256).Hash
             $currentSize = $file.Length
-
+            
             $isNewOrChanged = $false
             if (-not $PreBuildSnapshot.ContainsKey($fullName)) {
                 $isNewOrChanged = $true
@@ -486,8 +498,8 @@ try {
             }
 
             if ($isNewOrChanged) {
-                # Only filter candidates for product 'email-to-ai' and version '0.1.0'
-                if ($file.Name -like "email-to-ai_0.1.0_*-setup.exe") {
+                # Only filter candidates for product 'email-to-ai' and version '0.1.1'
+                if ($file.Name -like "email-to-ai_0.1.1_*-setup.exe") {
                     $Candidates += $file
                 }
             }
@@ -511,7 +523,7 @@ try {
     if (-not (Test-Path $ReleaseDir)) {
         New-Item -ItemType Directory -Path $ReleaseDir -Force | Out-Null
     }
-    $DestFilename = "email-to-ai_0.1.0_windows_x64_setup.exe"
+    $DestFilename = "email-to-ai_0.1.1_windows_x64_setup.exe"
     $DestPath = Join-Path $ReleaseDir $DestFilename
 
     if (Test-Path $DestPath) {
@@ -544,7 +556,7 @@ try {
 
     $ReleaseInfo = [Ordered]@{
         "product_name" = "email-to-ai"
-        "version" = "0.1.0"
+        "version" = "0.1.1"
         "installer_filename" = $DestFilename
         "architecture" = "x64"
         "rust_target" = $RustTarget

@@ -35,8 +35,8 @@
     alt="No telemetry"
   />
   <img
-    src="https://img.shields.io/badge/licence-PolyForm%20Noncommercial-7c3aed?style=flat-square"
-    alt="PolyForm Noncommercial licence"
+    src="https://img.shields.io/badge/licence-GNU%20GPL%20v3.0-7c3aed?style=flat-square"
+    alt="GNU GPL v3.0 licence"
   />
 </p>
 
@@ -348,7 +348,7 @@ For bugs or feature requests, use
 
 ## Support Development
 
-email-to-ai is available free of charge for permitted noncommercial use.
+email-to-ai is free and open-source software.
 
 Development can be supported through:
 
@@ -359,19 +359,14 @@ entitlement to technical support.
 
 ## Licence
 
-email-to-ai is **source-available** under the
-[PolyForm Noncommercial License 1.0.0](LICENSE).
+email-to-ai is licensed under the
+[GNU General Public License v3.0](LICENSE).
 
-You may use, modify, and redistribute the project only for purposes permitted
-by that licence.
+You may use, study, modify, and redistribute the project under the terms of
+that licence.
 
-Commercial use requires a separate commercial licence. See:
-
-- [Commercial Licensing](COMMERCIAL.md)
-
-The PolyForm Noncommercial licence applies to the original email-to-ai project
-code. Third-party libraries and components remain subject to their respective
-licence terms.
+Third-party libraries and components remain subject to their respective
+licence terms. See [THIRD_PARTY_NOTICES.txt](THIRD_PARTY_NOTICES.txt).
 
 ---
 

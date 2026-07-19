@@ -19,7 +19,7 @@ class MockUploadedFile:
         self.name = name
         self.content = content
         self.size = len(content)
-
+        
     def read(self):
         return self.content
 
@@ -33,7 +33,7 @@ def test_ai_upload_guide_generation(tmp_path: Path):
     assert guide_path.exists()
 
     content = guide_path.read_text(encoding="utf-8")
-
+    
     # Check key files lists
     assert "archive_index.md" in content
     assert "ai_chunks/" in content
@@ -59,14 +59,14 @@ def test_sanitize_relative_path():
     assert sanitize_relative_path("sub\\folder\\test.msg") == Path("sub/folder/test.msg")
     assert sanitize_relative_path("../../test.msg") == Path("test.msg")
     assert sanitize_relative_path("C:\\test.msg") == Path("C/test.msg")
-
+    
     with pytest.raises(ValueError):
         sanitize_relative_path("../..")
 
 def test_filter_and_save_files(tmp_path: Path):
     target_dir = tmp_path / "target"
     target_dir.mkdir()
-
+    
     files = [
         MockUploadedFile("a.msg", b"msg_data"),
         MockUploadedFile("b.eml", b"eml_data"),
@@ -74,11 +74,11 @@ def test_filter_and_save_files(tmp_path: Path):
         MockUploadedFile("d.txt", b"txt_data"),
         MockUploadedFile("../../traversal.msg", b"traversal_data"),
     ]
-
+    
     stats = filter_and_save_files(files, target_dir)
     assert stats["saved_count"] == 4
     assert stats["ignored_count"] == 1
-
+    
     assert (target_dir / "a.msg").read_bytes() == b"msg_data"
     assert (target_dir / "b.eml").read_bytes() == b"eml_data"
     assert (target_dir / "sub/c.msg").read_bytes() == b"sub_data"
@@ -88,13 +88,13 @@ def test_filter_and_save_files(tmp_path: Path):
 def test_read_conversion_outputs(tmp_path: Path):
     output_dir = tmp_path / "output"
     output_dir.mkdir()
-
+    
     zip_path = tmp_path / "test.zip"
     zip_path.write_bytes(b"zip_data")
-
+    
     guide_path = output_dir / "AI_UPLOAD_GUIDE.md"
     guide_path.write_text("guide_data", encoding="utf-8")
-
+    
     data = read_conversion_outputs(output_dir, zip_path)
     assert data["zip_bytes"] == b"zip_data"
     assert data["guide_text"] == "guide_data"
@@ -158,11 +158,11 @@ def test_read_output_summary(tmp_path: Path):
     ai_chunks.mkdir()
     (ai_chunks / "chunk1.md").write_text("chunk")
     (ai_chunks / "chunk2.md").write_text("chunk")
-
+    
     boilerplate = tmp_path / "boilerplate_assets"
     boilerplate.mkdir()
     (boilerplate / "image.png").write_bytes(b"image")
-
+    
     counts = read_output_summary(tmp_path)
     assert counts["ai_chunks_count"] == 2
     assert counts["boilerplate_count"] == 1

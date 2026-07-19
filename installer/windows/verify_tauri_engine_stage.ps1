@@ -52,7 +52,7 @@ if (-not (Test-Path $StagedInternal -PathType Container)) {
 # Compare source and staged relative paths, sizes, counts, and hashes
 if (Test-Path $SourceDirectory) {
     Write-Host "Comparing staged engine against source: $SourceDirectory"
-
+    
     $SourceExe = Join-Path $SourceDirectory "email-to-ai-engine.exe"
     if (-not (Test-Path $SourceExe)) {
         Write-Error "Source engine executable not found: $SourceExe"
@@ -137,7 +137,7 @@ function Invoke-StagedProcess {
 
     $StartInfo = New-Object System.Diagnostics.ProcessStartInfo
     $StartInfo.FileName = $ExePath
-
+    
     $EscapedArgs = @()
     foreach ($arg in $Arguments) {
         if ($arg.Contains(" ") -or $arg.Contains("`"")) {
@@ -163,7 +163,7 @@ function Invoke-StagedProcess {
     $Process.StartInfo = $StartInfo
 
     Write-Host "Running staged engine: $($ExePath) $($StartInfo.Arguments)"
-
+    
     $StdoutBuffer = New-Object System.IO.MemoryStream
     $StderrBuffer = New-Object System.IO.MemoryStream
 
@@ -246,12 +246,12 @@ Write-Host "PASS: Synthetic preflight scan invoked and validated successfully." 
 if (-not $KeepArtifacts) {
     $TempRootPath = [System.IO.Path]::GetFullPath($TempRoot.TrimEnd('\'))
     $FullPath = [System.IO.Path]::GetFullPath($WorkspacePath.TrimEnd('\'))
-
+    
     if (-not $FullPath.StartsWith($TempRootPath) -or $FullPath -eq $TempRootPath) {
         Write-Error "Safety violation: Invalid cleanup path."
         Exit 1
     }
-
+    
     $LeafName = Split-Path $FullPath -Leaf
     if (-not $LeafName.StartsWith("email-to-ai-staged-verification-")) {
         Write-Error "Safety violation: Leaf name mismatch."

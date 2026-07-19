@@ -41,12 +41,12 @@ def finalize_repeated_brand_classification(emails):
 
         categories = {att.asset_category for _, att in group}
         unique_emails = {email.source_name for email, _ in group}
-
+        
         ref_email, ref_att = group[0]
-
+        
         score = 0
         reasons = []
-
+        
         # 1. Occurrence count
         num_emails = len(unique_emails)
         if num_emails >= 6:
@@ -77,7 +77,7 @@ def finalize_repeated_brand_classification(emails):
                 width, height = get_image_dimensions(img_bytes)
             except Exception:
                 pass
-
+                
         has_logo_dimensions = False
         if width is not None and height is not None:
             if width <= 128 and height <= 128:
@@ -119,7 +119,7 @@ def finalize_repeated_brand_classification(emails):
                 if len(parts) > 1:
                     domain_part = parts[1].strip(">").strip().lower()
                     domains.append(domain_part)
-
+        
         from collections import Counter
         sender_counts = Counter(senders)
         domain_counts = Counter(domains)
@@ -186,16 +186,16 @@ def finalize_repeated_brand_classification(emails):
             reasons.append("Filename matches photo/diagram/report keywords (-5)")
 
         has_strong_logo_signal = (
-            has_preexisting_boilerplate or
-            has_generic_filename or
-            has_logo_dimensions or
+            has_preexisting_boilerplate or 
+            has_generic_filename or 
+            has_logo_dimensions or 
             has_brand_terms
         )
 
         should_upgrade = (
-            score >= 9 and
-            num_emails >= 3 and
-            not trigger_guardrail and
+            score >= 9 and 
+            num_emails >= 3 and 
+            not trigger_guardrail and 
             has_strong_logo_signal
         )
 

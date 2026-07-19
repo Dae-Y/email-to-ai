@@ -6,15 +6,15 @@ This checklist is for validating the built NSIS installer and the installed appl
 - [ ] Close all Tauri developer window instances.
 - [ ] Confirm no background `email-to-ai` or `email-to-ai-engine` processes are running.
 - [ ] Check the installer details:
-  - Path: `installer/windows/release/email-to-ai_0.1.0_windows_x64_setup.exe`
-  - Record the calculated SHA-256 hash from `email-to-ai_0.1.0_windows_x64_setup.exe.sha256`.
+  - Path: `installer/windows/release/email-to-ai_0.1.1_windows_x64_setup.exe`
+  - Record the calculated SHA-256 hash from `email-to-ai_0.1.1_windows_x64_setup.exe.sha256`.
 - [ ] Note: Because this private MVP installer is unsigned, Windows SmartScreen may display a warning depending on the computer, download origin, and reputation. Choose "More info" -> "Run anyway" when prompted during the test. Do not disable SmartScreen or antivirus globally.
 - [ ] Ensure that no pre-existing files in the target test output directories are irreplaceable.
 
 ---
 
 ## 2. Installation Test
-- [ ] Double-click `email-to-ai_0.1.0_windows_x64_setup.exe`.
+- [ ] Double-click `email-to-ai_0.1.1_windows_x64_setup.exe`.
 - [ ] Handle the Windows SmartScreen warning (if prompted) by selecting "More info" and "Run anyway".
 - [ ] Verify that the installation completes successfully *without* prompting for Administrator/UAC elevation.
 - [ ] Confirm that `email-to-ai` appears in the Windows Start menu.
@@ -24,6 +24,7 @@ This checklist is for validating the built NSIS installer and the installed appl
   - No companion console/terminal window is visible.
   - No Python runtime errors or ModuleNotFound errors appear.
   - The application functions independently of the Git repository clone (no venv active, no developer environment overrides set).
+  - The application resources folder includes `LICENSE` and `THIRD_PARTY_NOTICES.txt` (which covers Python, npm runtime, and Windows-target Rust dependencies).
 
 ---
 
@@ -85,7 +86,7 @@ This checklist is for validating the built NSIS installer and the installed appl
 ---
 
 ## 8. Target Computer Test (No Dev Tools)
-- [ ] Copy `email-to-ai_0.1.0_windows_x64_setup.exe` to a clean target Windows computer (e.g., father's computer) that lacks development tools (no Git, Node.js, npm, Python, virtual environments, or Rust).
+- [ ] Copy `email-to-ai_0.1.1_windows_x64_setup.exe` to a clean target Windows computer (e.g., father's computer) that lacks development tools (no Git, Node.js, npm, Python, virtual environments, or Rust).
 - [ ] Install using the executable.
 - [ ] Launch `email-to-ai` from the Start menu.
 - [ ] Perform a synthetic conversion first to verify system compatibility.

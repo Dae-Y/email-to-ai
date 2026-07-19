@@ -20,11 +20,11 @@ if ([string]::IsNullOrEmpty($InstallerPath)) {
         Write-Error "InstallerPath was not supplied and release-info.json was not found at $InfoPath."
         Exit 1
     }
-
+    
     $Info = Get-Content $InfoPath -Raw | ConvertFrom-Json
     $InstallerFilename = $Info.installer_filename
     $ResolvedPath = Join-Path $ReleaseDir $InstallerFilename
-
+    
     # Path safety checks
     $NormalizedPath = [System.IO.Path]::GetFullPath($ResolvedPath)
     $NormalizedReleaseDir = [System.IO.Path]::GetFullPath($ReleaseDir).TrimEnd('\')
@@ -74,7 +74,7 @@ if (Test-Path $ChecksumPath) {
 $InfoPath = Join-Path (Split-Path $InstallerPath) "release-info.json"
 if (Test-Path $InfoPath) {
     $Info = Get-Content $InfoPath -Raw | ConvertFrom-Json
-
+    
     if ($Info.sha256 -ne $ActualHash) {
         Write-Error "FAIL: SHA-256 hash ($ActualHash) does not match release-info.json hash ($($Info.sha256))."
         Exit 1
@@ -87,7 +87,7 @@ if (Test-Path $InfoPath) {
         Write-Error "FAIL: product_name mismatch: $($Info.product_name)"
         Exit 1
     }
-    if ($Info.version -ne "0.1.0") {
+    if ($Info.version -ne "0.1.1") {
         Write-Error "FAIL: version mismatch: $($Info.version)"
         Exit 1
     }
@@ -112,7 +112,7 @@ if (Test-Path $InfoPath) {
 $TauriConfPath = Join-Path $RepoRoot "desktop\src-tauri\tauri.conf.json"
 if (Test-Path $TauriConfPath) {
     $TauriConf = Get-Content $TauriConfPath -Raw | ConvertFrom-Json
-    if ($TauriConf.productName -ne "email-to-ai" -or $TauriConf.version -ne "0.1.0") {
+    if ($TauriConf.productName -ne "email-to-ai" -or $TauriConf.version -ne "0.1.1") {
         Write-Error "FAIL: tauri.conf.json productName/version mismatch with release build values."
         Exit 1
     }

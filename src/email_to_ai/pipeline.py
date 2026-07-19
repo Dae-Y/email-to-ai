@@ -28,7 +28,7 @@ def finalize_attachment_classification(emails):
         "facebook", "instagram", "linkedin", "youtube", "twitter",
         "x-logo", "mailtrack", "pixel"
     }
-
+    
     tracking_domains = {
         "facebook.com", "instagram.com", "linkedin.com", "youtube.com",
         "twitter.com", "x.com", "mailtrack.io"

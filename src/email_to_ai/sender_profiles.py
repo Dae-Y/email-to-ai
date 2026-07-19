@@ -11,16 +11,16 @@ def parse_sender_identity(sender_str: str) -> dict:
             "identity_key": "name:unknown_sender",
             "confidence": "low"
         }
-
+    
     name, email_addr = email.utils.parseaddr(sender_str)
-
+    
     name = name.strip().strip('"\'')
     email_addr = email_addr.strip().lower()
-
+    
     if email_addr and "@" not in email_addr:
         name = sender_str.strip()
         email_addr = ""
-
+        
     # Fallback if parseaddr failed but an email pattern exists in sender_str
     if not email_addr and "@" in sender_str:
         match = re.search(r'[\w\.-]+@[\w\.-]+\.\w+', sender_str)
@@ -31,7 +31,7 @@ def parse_sender_identity(sender_str: str) -> dict:
 
     if not email_addr:
         display_name = name or sender_str.strip()
-
+        
         # Try to infer domain (medium confidence)
         domain_match = re.search(r'\b([a-zA-Z0-9.-]+\.[a-zA-Z]{2,})\b', display_name)
         if domain_match:
@@ -48,7 +48,7 @@ def parse_sender_identity(sender_str: str) -> dict:
                 "identity_key": f"name_domain:{normalized_name}@{domain}",
                 "confidence": "medium"
             }
-
+        
         # Low confidence fallback
         normalized_name = re.sub(r"[^\w\s\-]+", "", display_name.lower())
         normalized_name = re.sub(r"\s+", "_", normalized_name).strip("_-")
@@ -61,10 +61,10 @@ def parse_sender_identity(sender_str: str) -> dict:
             "identity_key": f"name:{normalized_name}",
             "confidence": "low"
         }
-
+    
     domain = email_addr.split("@")[-1] if "@" in email_addr else ""
     display_name = name or email_addr.split("@")[0]
-
+    
     return {
         "display_name": display_name,
         "email": email_addr,
@@ -77,36 +77,36 @@ def parse_sender_identity(sender_str: str) -> dict:
 def normalize_signature_for_fingerprint(text: str) -> str:
     if not text:
         return ""
-
+    
     text = text.lower()
     text = re.sub(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]", "", text)
-
+    
     # Remove cid image patterns
     text = re.sub(r'!\[.*?\]\(cid:.*?\)', ' ', text)
     text = re.sub(r'\[?cid:[^\]\s)]+\]?', ' ', text)
     text = re.sub(r'<img[^>]+src=[\"\' ]*cid:[^\"\' >]+[\"\' ]*[^>]*>', ' ', text)
-
+    
     # Convert markdown links
     text = re.sub(r'\[([^\]]+)\]\(([^)]+)\)', r'\1 \2', text)
-
+    
     # Normalize mailto
     text = re.sub(r'mailto:', '', text)
-
+    
     # Replace email addresses and URLs
     text = re.sub(r'[a-zA-Z0-9_.+-]+@[a-zA-Z0-9-]+\.[a-zA-Z0-9-.]+', 'EMAIL', text)
     text = re.sub(r'https?://[^\s()<>]+', 'URL', text)
     text = re.sub(r'www\.[a-zA-Z0-9-]+\.[a-zA-Z0-9-.]+', 'URL', text)
-
+    
     # Replace long numbers
     text = re.sub(r'\b\d{5,}\w*\b', 'NUMBER', text)
-
+    
     # Remove Markdown formatting
     text = text.replace("*", " ").replace("_", " ").replace("`", " ")
     text = re.sub(r'^>\s*', ' ', text, flags=re.MULTILINE)
-
+    
     # Remove low-value punctuation
     text = re.sub(r'[|,:;\-\(\)\[\]\{\}!?\.*_/\\#%+=\'"]+', ' ', text)
-
+    
     # Collapse whitespace
     text = re.sub(r'\s+', ' ', text).strip()
     return text
@@ -130,60 +130,60 @@ def signature_similarity(a: str, b: str) -> float:
 def has_identity_marker(text: str) -> bool:
     if not text:
         return False
-
+    
     lower_text = text.lower()
-
+    
     if "@" in lower_text or "email" in lower_text:
         return True
-
+        
     if "http" in lower_text or "www." in lower_text or ".com" in lower_text or ".org" in lower_text or ".edu" in lower_text:
         return True
-
+        
     # Phone numbers
     if re.search(r'\+?\b\d[\d\s\-()]{6,}\d\b', lower_text):
         for match in re.finditer(r'\+?\b\d[\d\s\-()]{6,}\d\b', lower_text):
             digit_count = sum(c.isdigit() for c in match.group(0))
             if digit_count >= 8:
                 return True
-
+                
     job_titles = {"manager", "director", "facilitator", "coordinator", "engineer", "analyst", "consultant", "professor", "lecturer"}
     org_words = {"university", "company", "department", "library", "team", "office", "council", "strata", "pty", "ltd"}
     compliance_words = {"cricos", "abn", "acn", "confidentiality", "disclaimer"}
-
+    
     words = set(re.findall(r'\b\w+\b', lower_text))
     if words & job_titles or words & org_words or words & compliance_words:
         return True
-
+        
     return False
 
 
 def should_include_in_sender_profiles(text: str) -> bool:
     if not text or not text.strip():
         return False
-
+        
     if has_identity_marker(text):
         return True
-
+        
     tokens = signature_tokens(text)
     raw_len = len(text)
-
+    
     if len(tokens) < 8 or raw_len < 60:
         return False
-
+        
     return True
 
 
 def score_signature_block(sig: str) -> float:
     score = 0.0
     score += len(sig) * 0.001
-
+    
     if has_identity_marker(sig):
         score += 10.0
     if "@" in sig:
         score += 5.0
     if "http" in sig or "www." in sig:
         score += 5.0
-
+        
     # Formatting/noise penalties
     if "cid:" in sig:
         score -= 20.0
@@ -195,20 +195,20 @@ def score_signature_block(sig: str) -> float:
         score -= 10.0
     if "%7d" in sig or "name.here" in sig.lower():
         score -= 15.0
-
+        
     markdown_chars = sig.count("_") + sig.count("*") + sig.count("[") + sig.count("](")
     score -= markdown_chars * 1.5
-
+    
     html_brackets = sig.count("<") + sig.count(">")
     score -= html_brackets * 1.0
-
+    
     return score
 
 
 def clean_signature_for_display(text: str) -> str:
     if not text:
         return ""
-
+        
     # 1. Remove NUL/control characters
     text = re.sub(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]", "", text)
 
@@ -235,11 +235,11 @@ def clean_signature_for_display(text: str) -> str:
             if link_text.strip(" _*").lower() in clean_url.lower():
                 return clean_url
             return link_text
-
+        
         clean_text_stripped = link_text.strip(" _*").lower()
         if clean_text_stripped in url_target.lower():
             return link_text
-
+            
         return f"{link_text} ({url_target})"
 
     text = re.sub(r'\[([^\]]+)\]\(([^)]+)\)', replace_link, text)
@@ -261,7 +261,7 @@ def clean_signature_for_display(text: str) -> str:
 
     # 9. Normalize whitespace and collapse excessive blank lines
     lines = [line.strip() for line in text.split("\n")]
-
+    
     cleaned_lines = []
     prev_was_empty = False
     for line in lines:
@@ -272,7 +272,7 @@ def clean_signature_for_display(text: str) -> str:
         else:
             cleaned_lines.append(line)
             prev_was_empty = False
-
+            
     text = "\n".join(cleaned_lines).strip()
     return text
 
@@ -315,7 +315,7 @@ def build_sender_profiles(emails: list) -> list[dict]:
         confidence = items[0]["sender_info"]["confidence"]
         threshold = 0.85 if confidence == "low" else 0.70
         sender_profiles = []
-
+        
         for item in items:
             sig = item["sig"]
             matched_profile = None
@@ -324,7 +324,7 @@ def build_sender_profiles(emails: list) -> list[dict]:
                 if sim >= threshold:
                     matched_profile = prof
                     break
-
+            
             if matched_profile:
                 matched_profile["occurrences"] += 1
                 matched_profile["source_formats"].add(item["source_format"])
@@ -342,7 +342,7 @@ def build_sender_profiles(emails: list) -> list[dict]:
                     "variants": [sig]
                 }
                 sender_profiles.append(new_prof)
-
+                
         all_profiles.extend(sender_profiles)
 
     # Sort all_profiles: displays case-insensitive display_name, then descending occurrences
@@ -350,7 +350,7 @@ def build_sender_profiles(emails: list) -> list[dict]:
         all_profiles,
         key=lambda p: (p["sender_info"]["display_name"].lower(), -p["occurrences"])
     )
-
+    
     return all_profiles
 
 
@@ -379,17 +379,17 @@ def render_sender_profiles_markdown(profiles: list[dict]) -> str:
         chunks.append(f"Confidence: {sender_info['confidence']}")
         chunks.append(f"Occurrences: {prof['occurrences']}")
         chunks.append("")
-
+        
         chunks.append("Seen in source formats:")
         for fmt in sorted(list(prof["source_formats"])):
             chunks.append(f"- {fmt}")
         chunks.append("")
-
+        
         chunks.append("Seen in subjects:")
         for subj in prof["subjects"]:
             chunks.append(f"- {subj}")
         chunks.append("")
-
+        
         num_variants = len(set(prof["variants"]))
         chunks.append(f"Variants detected: {num_variants}")
         chunks.append("")

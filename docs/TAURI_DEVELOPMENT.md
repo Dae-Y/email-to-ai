@@ -297,8 +297,8 @@ Phase C packages the desktop application along with the bundled PyInstaller `one
 
 ```
 installer/windows/release/
-├── email-to-ai_0.1.0_windows_x64_setup.exe
-├── email-to-ai_0.1.0_windows_x64_setup.exe.sha256
+├── email-to-ai_0.1.1_windows_x64_setup.exe
+├── email-to-ai_0.1.1_windows_x64_setup.exe.sha256
 └── release-info.json
 ```
 
@@ -357,3 +357,4 @@ This utility validates hashes, metadata match (name, version, architecture, and 
 | `installer/windows/build_installer.ps1` | Orchestrates the complete release installer build pipeline |
 | `installer/windows/verify_installer.ps1` | Cryptographic/Authenticode verification of the built installer |
 | `installer/windows/INSTALLER_TEST_CHECKLIST.md` | Manual installed-application QA checklist |
+

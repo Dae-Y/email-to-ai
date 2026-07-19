@@ -119,20 +119,20 @@ function Safe-Clean-Directory {
     if (Test-Path $PathToClean) {
         $AbsoluteCleanPath = [System.IO.Path]::GetFullPath($PathToClean)
         $AbsoluteScriptDir = [System.IO.Path]::GetFullPath($ScriptDir)
-
+        
         # Verify it is strictly below installer/windows/
         if (-not $AbsoluteCleanPath.StartsWith($AbsoluteScriptDir)) {
             Write-Error "Safety violation: Directory '$AbsoluteCleanPath' is not inside '$AbsoluteScriptDir'."
             Exit 1
         }
-
+        
         # Verify final directory name is exactly build or dist
         $DirName = Split-Path $AbsoluteCleanPath -Leaf
         if ($DirName -ne "build" -and $DirName -ne "dist") {
             Write-Error "Safety violation: Directory name must be exactly 'build' or 'dist', but got '$DirName'."
             Exit 1
         }
-
+        
         Write-Host "Cleaning directory safely: $AbsoluteCleanPath"
         Remove-Item -Recurse -Force $AbsoluteCleanPath -ErrorAction Stop
     }

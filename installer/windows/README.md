@@ -4,7 +4,7 @@ This directory contains the packaging specifications, build tools, and verificat
 
 ## Purpose
 
-Phase A packages the native Python desktop bridge into a self-contained, reproducible Windows `onedir` engine folder (`email-to-ai-engine/`).
+Phase A packages the native Python desktop bridge into a self-contained, reproducible Windows `onedir` engine folder (`email-to-ai-engine/`). 
 * The engine runs directly on target machines without requiring a Python installation, a virtual environment, the original source repository, or `PYTHONPATH` environment variables.
 * **Tauri Integration**: During this Phase A, the engine is built and verified standalone. It is **not** yet connected to Tauri, and no `externalBin` configuration or process runner modifications are made (reserved for Phase B).
 
@@ -74,7 +74,7 @@ installer/windows/dist/email-to-ai-engine/
 
 ## Manual Engine Execution Examples
 
-You can call the built engine executable directly from PowerShell/cmd.
+You can call the built engine executable directly from PowerShell/cmd. 
 
 ### 1. View Help Context
 Prints human-readable argument parsing syntax to `stdout`.
@@ -166,8 +166,8 @@ Phase C packages the desktop application along with the bundled PyInstaller `one
 
 ```
 installer/windows/release/
-├── email-to-ai_0.1.0_windows_x64_setup.exe
-├── email-to-ai_0.1.0_windows_x64_setup.exe.sha256
+├── email-to-ai_0.1.1_windows_x64_setup.exe
+├── email-to-ai_0.1.1_windows_x64_setup.exe.sha256
 └── release-info.json
 ```
 
@@ -197,7 +197,7 @@ This script validates:
 * Installer existence and leaf file type.
 * Non-empty file size.
 * Matches calculated SHA-256 against `.sha256` and `release-info.json` values.
-* Matches version (`0.1.0`), product name (`email-to-ai`), architecture (`x64`), and target (`x86_64-pc-windows-msvc`) against the Tauri settings.
+* Matches version (`0.1.1`), product name (`email-to-ai`), architecture (`x64`), and target (`x86_64-pc-windows-msvc`) against the Tauri settings.
 * Validates Authenticode signature using `Get-AuthenticodeSignature` (succeeds with a warning on `NotSigned`, fails on corrupted signatures).
 
 ### 3. Installation Behaviour & Constraints
@@ -205,3 +205,18 @@ This script validates:
 * **WebView2 Runtime:** Uses `downloadBootstrapper` mode (silent). If the target computer lacks the Microsoft Edge WebView2 runtime, it will download and install it during setup (requires an internet connection).
 * **Unsigned Status:** Because this private MVP installer is unsigned, Windows SmartScreen may display a warning depending on the computer, download origin, and reputation.
 * **Release Exclusions:** Automatic updates, MSI installer target, custom NSIS branding, and code-signing integration are excluded from this MVP phase.
+
+---
+
+## Release Notes
+
+### v0.1.1
+*   Licensing compliance update.
+*   Changed project licence to GNU GPL v3.0.
+*   Added third-party licence notice support.
+*   No functional changes.
+
+### v0.1.0
+*   Initial MVP private release.
+
+

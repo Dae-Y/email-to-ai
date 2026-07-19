@@ -63,7 +63,7 @@ def test_attachment_deduplication(tmp_path: Path):
     # Check physical files
     attachments_dir = output_dir / "attachments"
     assert attachments_dir.exists()
-
+    
     physical_files = list(attachments_dir.iterdir())
     assert len(physical_files) == 1
 

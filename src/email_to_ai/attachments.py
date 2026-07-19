@@ -31,10 +31,10 @@ class AttachmentStore:
             ".csv", ".txt", ".rtf", ".odt", ".ods", ".odp"
         }
         suffix = Path(original_filename).suffix.lower()
-
+        
         parser_is_inline = is_inline
         final_is_inline = is_inline
-
+        
         if suffix in doc_extensions:
             final_is_inline = False
 

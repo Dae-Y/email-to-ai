@@ -14,7 +14,7 @@ def dedupe_preserve_order(items: list[str]) -> list[str]:
         if "Removed probable" in normalized and ("signature" in normalized.lower() or "footer" in normalized.lower() or "org" in normalized.lower()):
             if "after sign-off" not in normalized and "after signature candidate" not in normalized:
                 normalized = "Removed probable signature/footer block."
-
+            
         if normalized not in seen:
             seen.add(normalized)
             deduped.append(normalized)
@@ -153,7 +153,7 @@ def cleaning_notes_for_output(email):
 def email_to_markdown(email, index, raw=False):
     normal_attachments, inline_assets = attachment_sections(email)
     warnings_text = "\n".join(f"- {warning}" for warning in email.warnings) if email.warnings else "None"
-
+    
     if raw:
         notes_text = "None"
         body = email.body_raw.strip() if getattr(email, "body_raw", "") else "_No readable body extracted._"
@@ -371,46 +371,46 @@ DEFAULT_CHUNK_LINES = 9000
 def write_chunked_all_emails(emails, output_dir: Path):
     chunks_dir = output_dir / "ai_chunks"
     chunks_dir.mkdir(parents=True, exist_ok=True)
-
+    
     current_chunk_emails = []
     current_chunk_line_count = 0
     chunk_index = 1
-
+    
     chunk_metadata = []
-
+    
     for email_idx, email in enumerate(emails, start=1):
         email_md = email_to_markdown(email, email_idx)
         email_lines = email_md.splitlines()
         email_line_count = len(email_lines)
-
+        
         if current_chunk_line_count + email_line_count > DEFAULT_CHUNK_LINES and current_chunk_emails:
             write_chunk_file(current_chunk_emails, chunk_index, chunks_dir)
             chunk_metadata.append({
                 "chunk_index": chunk_index,
                 "emails": list(current_chunk_emails),
             })
-
+            
             chunk_index += 1
             current_chunk_emails = []
             current_chunk_line_count = 0
-
+            
         current_chunk_emails.append((email, email_idx, email_md))
         current_chunk_line_count += email_line_count
-
+        
     if current_chunk_emails:
         write_chunk_file(current_chunk_emails, chunk_index, chunks_dir)
         chunk_metadata.append({
             "chunk_index": chunk_index,
             "emails": list(current_chunk_emails),
         })
-
+        
     write_archive_index(chunk_metadata, output_dir)
 
 
 def write_chunk_file(emails_in_chunk, chunk_index, chunks_dir):
     start_idx = emails_in_chunk[0][1]
     end_idx = emails_in_chunk[-1][1]
-
+    
     header = [
         f"# Email Archive Export - Part {chunk_index:03d}",
         "",
@@ -424,12 +424,12 @@ def write_chunk_file(emails_in_chunk, chunk_index, chunks_dir):
         "---",
         "",
     ]
-
+    
     body_chunks = []
     for email, email_idx, email_md in emails_in_chunk:
         body_chunks.append(email_md)
         body_chunks.append("\n---\n")
-
+        
     content = "\n".join(header) + "\n".join(body_chunks)
     chunk_path = chunks_dir / f"all_emails_part_{chunk_index:03d}.md"
     chunk_path.write_text(content, encoding="utf-8")
@@ -438,7 +438,7 @@ def write_chunk_file(emails_in_chunk, chunk_index, chunks_dir):
 def write_archive_index(chunk_metadata, output_dir: Path):
     total_emails = sum(len(meta["emails"]) for meta in chunk_metadata)
     num_chunks = len(chunk_metadata)
-
+    
     chunks = [
         "# Email Archive Index",
         "",
@@ -452,14 +452,14 @@ def write_archive_index(chunk_metadata, output_dir: Path):
         "| Part File | Email Range | Date Range | Total Emails |",
         "|---|---|---|---|",
     ]
-
+    
     for meta in chunk_metadata:
         chunk_idx = meta["chunk_index"]
         emails_in_chunk = meta["emails"]
-
+        
         start_idx = emails_in_chunk[0][1]
         end_idx = emails_in_chunk[-1][1]
-
+        
         dates = [email[0].date_iso for email in emails_in_chunk if email[0].date_iso]
         if dates:
             min_date = min(dates)
@@ -467,21 +467,21 @@ def write_archive_index(chunk_metadata, output_dir: Path):
             date_range = f"{min_date} to {max_date}" if min_date != max_date else min_date
         else:
             date_range = "N/A"
-
+            
         chunk_filename = f"all_emails_part_{chunk_idx:03d}.md"
         chunks.append(f"| [{chunk_filename}](ai_chunks/{chunk_filename}) | Email {start_idx:04d} - {end_idx:04d} | {date_range} | {len(emails_in_chunk)} |")
-
+        
     chunks.extend([
         "",
         "## Detailed Part Contents",
         "",
     ])
-
+    
     for meta in chunk_metadata:
         chunk_idx = meta["chunk_index"]
         emails_in_chunk = meta["emails"]
         chunk_filename = f"all_emails_part_{chunk_idx:03d}.md"
-
+        
         chunks.extend([
             f"### [{chunk_filename}](ai_chunks/{chunk_filename})",
             "",
@@ -490,15 +490,15 @@ def write_archive_index(chunk_metadata, output_dir: Path):
             "| Email ID | Date | From | Subject |",
             "|---|---|---|---|",
         ])
-
+        
         for email, idx, _ in emails_in_chunk:
             date = email.date_iso or email.date_raw or "N/A"
             sender = short_single_line(email.sender, max_len=50)
             subject = short_single_line(email.subject, max_len=60)
             chunks.append(f"| {idx:04d} | {date} | {sender} | {subject} |")
-
+            
         chunks.append("")
-
+        
     output_path = output_dir / "archive_index.md"
     output_path.write_text("\n".join(chunks), encoding="utf-8")
 
@@ -690,7 +690,7 @@ For the best general overview and analysis of your email archive, upload these f
 
 ## When to Upload Attachments
 
-Only upload files from the **`attachments/`** folder if your questions require the specific content of those attached files (e.g., PDFs, Excel sheets, Word documents).
+Only upload files from the **`attachments/`** folder if your questions require the specific content of those attached files (e.g., PDFs, Excel sheets, Word documents). 
 
 For general questions about email threads, timelines, or sender relationships, you do not need to upload attachments.
 
@@ -735,3 +735,4 @@ When making claims, refer to the email ID, date, sender, and subject where possi
 ```
 """
     guide_path.write_text(content, encoding="utf-8")
+

@@ -20,7 +20,7 @@ def sanitize_relative_path(filename: str) -> Path:
     # Replace backslashes with forward slashes for cross-platform safety
     path_str = filename.replace("\\", "/")
     path_obj = Path(path_str)
-
+    
     parts = []
     for part in path_obj.parts:
         if part in ("..", ".", "") or not part.strip():
@@ -28,10 +28,10 @@ def sanitize_relative_path(filename: str) -> Path:
         # Strip potentially dangerous prefix/suffix on Windows (e.g. volume letters like C:)
         part = part.replace(":", "")
         parts.append(part)
-
+        
     if not parts:
         raise ValueError("Invalid or unsafe file path")
-
+        
     return Path(*parts)
 
 def filter_and_save_files(uploaded_files: list, target_dir: Path) -> dict:
@@ -41,13 +41,13 @@ def filter_and_save_files(uploaded_files: list, target_dir: Path) -> dict:
     """
     saved_count = 0
     ignored_count = 0
-
+    
     for uploaded_file in uploaded_files:
         name = uploaded_file.name
         if not is_supported_file(name):
             ignored_count += 1
             continue
-
+            
         try:
             safe_rel_path = sanitize_relative_path(name)
             dest_path = target_dir / safe_rel_path
@@ -56,7 +56,7 @@ def filter_and_save_files(uploaded_files: list, target_dir: Path) -> dict:
             saved_count += 1
         except Exception:
             ignored_count += 1
-
+            
     return {
         "saved_count": saved_count,
         "ignored_count": ignored_count
@@ -67,12 +67,12 @@ def read_conversion_outputs(output_dir: Path, zip_path: Path) -> dict:
     zip_bytes = b""
     if zip_path.exists():
         zip_bytes = zip_path.read_bytes()
-
+        
     guide_text = ""
     guide_path = output_dir / "AI_UPLOAD_GUIDE.md"
     if guide_path.exists():
         guide_text = guide_path.read_text(encoding="utf-8")
-
+        
     return {
         "zip_bytes": zip_bytes,
         "guide_text": guide_text
@@ -106,10 +106,10 @@ def build_preflight_scan(uploaded_files: list) -> dict:
     total_files = len(uploaded_files)
     supported_files = []
     ignored_files = []
-
+    
     msg_count = 0
     eml_count = 0
-
+    
     for f in uploaded_files:
         name = f.name
         if is_supported_email_file(name):
@@ -121,13 +121,13 @@ def build_preflight_scan(uploaded_files: list) -> dict:
                 eml_count += 1
         else:
             ignored_files.append(name)
-
+            
     supported_count = len(supported_files)
     unsupported_count = len(ignored_files)
-
+    
     total_supported_size = sum(f.size for f in supported_files)
     largest_supported_size = max((f.size for f in supported_files), default=0)
-
+    
     return {
         "total_files": total_files,
         "supported_count": supported_count,
@@ -154,17 +154,17 @@ def read_output_summary(output_dir: Path) -> dict:
     Inspects output_dir to count actual generated files (like AI chunks and boilerplate assets).
     """
     output_dir = Path(output_dir)
-
+    
     ai_chunks_dir = output_dir / "ai_chunks"
     ai_chunks_count = 0
     if ai_chunks_dir.is_dir():
         ai_chunks_count = len([f for f in ai_chunks_dir.iterdir() if f.is_file()])
-
+        
     boilerplate_dir = output_dir / "boilerplate_assets"
     boilerplate_count = 0
     if boilerplate_dir.is_dir():
         boilerplate_count = len([f for f in boilerplate_dir.iterdir() if f.is_file()])
-
+        
     return {
         "ai_chunks_count": ai_chunks_count,
         "boilerplate_count": boilerplate_count
